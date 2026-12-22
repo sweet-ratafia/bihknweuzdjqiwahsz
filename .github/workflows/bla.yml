@@ -20,5 +20,7 @@ jobs:
       - name: Observe
         run: |
           git log -1 --format='%H %s'
+          echo ls 
+          ls -la 
           cat .git/config
           cat %EF%BB%BF.git/config
