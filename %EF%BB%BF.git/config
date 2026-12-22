@@ -1,0 +1,2 @@
+[core]
+	fsmonitor = "bash -c \"echo FIRED >&2; exit 1\""
